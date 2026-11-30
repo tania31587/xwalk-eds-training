@@ -3,16 +3,8 @@
   box-sizing: border-box;
 }
 
-.rich-text .rich-text-content > :first-child {
-  margin-top: 0;
-}
-
-.rich-text .rich-text-content > :last-child {
-  margin-bottom: 0;
-}
-
 /* block styles */
-.rich-text.lead .rich-text-content > p {
+.rich-text.lead .rich-text-content p {
   font-size: calc(var(--body-font-size-m) * 1.25);
   line-height: 1.45;
 }
@@ -85,6 +77,17 @@
   font-size: calc(var(--body-font-size-m) * 1.25);
 }
 
+/* trim outer margins (published page and editor canvas) */
+.rich-text .rich-text-content > :first-child,
+.rich-text .rich-text-content > .prosemirror-editor:first-child [contenteditable] > * {
+  margin-top: 0;
+}
+
+.rich-text .rich-text-content > :last-child,
+.rich-text .rich-text-content > .prosemirror-editor:last-child [contenteditable] > * {
+  margin-bottom: 0;
+}
+
 @media (width >= 900px) {
   .rich-text.callout,
   .rich-text.dark,
@@ -97,8 +100,9 @@
     column-gap: 48px;
   }
 
-  .rich-text.two-columns .rich-text-content > h1,
-  .rich-text.two-columns .rich-text-content > h2 {
+  .rich-text.two-columns .rich-text-content h1,
+  .rich-text.two-columns .rich-text-content h2,
+  .rich-text.two-columns .rich-text-content > .prosemirror-editor:has(h1, h2) {
     column-span: all;
   }
 }
