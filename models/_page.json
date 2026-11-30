@@ -27,19 +27,27 @@
           "valueType": "string",
           "name": "theme",
           "label": "Theme",
-          "description": "Visual theme for this page. Leave on Default to inherit the theme set for this part of the site (bulk metadata).",
+          "description": "Brand theme for this page. Leave on Default to inherit the theme set for this part of the site (bulk metadata).",
           "options": [
             {
               "name": "Default",
               "value": ""
             },
             {
-              "name": "Corporate",
-              "value": "corporate"
+              "name": "Jackson.com",
+              "value": "jackson"
             },
             {
-              "name": "Jackson",
-              "value": "jackson"
+              "name": "Jackson FP",
+              "value": "jackson-fp"
+            },
+            {
+              "name": "Jackson State Farm",
+              "value": "jackson-statefarm"
+            },
+            {
+              "name": "PPM",
+              "value": "ppm"
             }
           ]
         }

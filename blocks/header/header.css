@@ -56,6 +56,8 @@ header nav p {
 
 header nav a:any-link {
   color: currentcolor;
+  font-weight: var(--nav-link-font-weight, inherit);
+  text-transform: none;
 }
 
 /* hamburger */
