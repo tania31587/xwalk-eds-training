@@ -1,0 +1,26 @@
+/*
+ * Jackson brand fonts (POC stand-ins, SIL Open Font License, self-hosted).
+ * Used by the jackson, jackson-fp and jackson-statefarm themes.
+ *   Apercu          -> DM Sans (variable 400-800)
+ *   Superior Title  -> Playfair Display 700
+ * To switch to the licensed fonts: replace the woff2 files and the
+ * font-family names here and in the theme tokens in styles.css.
+ */
+/* stylelint-disable max-line-length */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/dm-sans-variable.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/playfair-display-bold.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

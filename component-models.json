@@ -26,19 +26,27 @@
         "valueType": "string",
         "name": "theme",
         "label": "Theme",
-        "description": "Visual theme for this page. Leave on Default to inherit the theme set for this part of the site (bulk metadata).",
+        "description": "Brand theme for this page. Leave on Default to inherit the theme set for this part of the site (bulk metadata).",
         "options": [
           {
             "name": "Default",
             "value": ""
           },
           {
-            "name": "Corporate",
-            "value": "corporate"
+            "name": "Jackson.com",
+            "value": "jackson"
           },
           {
-            "name": "Jackson",
-            "value": "jackson"
+            "name": "Jackson FP",
+            "value": "jackson-fp"
+          },
+          {
+            "name": "Jackson State Farm",
+            "value": "jackson-statefarm"
+          },
+          {
+            "name": "PPM",
+            "value": "ppm"
           }
         ]
       }
@@ -245,6 +253,140 @@
         "value": "",
         "label": "Text",
         "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "rich-text",
+    "fields": [
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Text",
+        "valueType": "string"
+      },
+      {
+        "component": "multiselect",
+        "name": "classes",
+        "label": "Style",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Lead",
+            "value": "lead"
+          },
+          {
+            "name": "Callout",
+            "value": "callout"
+          },
+          {
+            "name": "Quote",
+            "value": "quote"
+          },
+          {
+            "name": "Dark",
+            "value": "dark"
+          },
+          {
+            "name": "Accent",
+            "value": "accent"
+          },
+          {
+            "name": "Jackson Inline Highlight",
+            "value": "jackson-highlight"
+          },
+          {
+            "name": "Two Columns",
+            "value": "two-columns"
+          }
+        ]
+      },
+      {
+        "component": "select",
+        "name": "classes_theme",
+        "label": "Theme override",
+        "description": "Leave on Inherit to use the page theme.",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Inherit from page",
+            "value": ""
+          },
+          {
+            "name": "Jackson.com",
+            "value": "theme-jackson"
+          },
+          {
+            "name": "Jackson FP",
+            "value": "theme-jackson-fp"
+          },
+          {
+            "name": "Jackson State Farm",
+            "value": "theme-jackson-statefarm"
+          },
+          {
+            "name": "PPM",
+            "value": "theme-ppm"
+          }
+        ]
+      },
+      {
+        "component": "select",
+        "name": "classes_align",
+        "label": "Alignment",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Left",
+            "value": ""
+          },
+          {
+            "name": "Center",
+            "value": "align-center"
+          },
+          {
+            "name": "Right",
+            "value": "align-right"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "search",
+    "fields": [
+      {
+        "component": "text",
+        "name": "placeholder",
+        "label": "Placeholder",
+        "valueType": "string",
+        "value": "Search"
+      },
+      {
+        "component": "aem-content",
+        "name": "resultsPage",
+        "label": "Results page",
+        "description": "Page that shows the search results. Leave empty to use the current page."
+      },
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Provider",
+        "valueType": "string",
+        "value": "cludo",
+        "options": [
+          {
+            "name": "Cludo (Jackson.com, FP, State Farm)",
+            "value": "cludo"
+          },
+          {
+            "name": "Site index (PPM, replaces AEM Search)",
+            "value": "site-index"
+          }
+        ]
       }
     ]
   }

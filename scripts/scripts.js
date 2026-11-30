@@ -46,10 +46,37 @@ export function moveInstrumentation(from, to) {
 }
 
 /**
- * load fonts.css and set a session storage flag
+ * Font file per theme. Themes not listed here use the default fonts.css.
+ * Only the font files of the themes used on the page are downloaded.
+ */
+const THEME_FONTS = {
+  jackson: 'fonts-jackson',
+  'jackson-fp': 'fonts-jackson',
+  'jackson-statefarm': 'fonts-jackson',
+  ppm: 'fonts-ppm',
+};
+
+/**
+ * Returns the font stylesheets needed for the page theme and any
+ * block or section level theme overrides (.theme-<name>).
+ * @returns {string[]} font stylesheet names
+ */
+function getFontFiles() {
+  const themes = [...document.body.classList];
+  document.querySelectorAll('main [class*="theme-"]').forEach((el) => {
+    el.classList.forEach((c) => { if (c.startsWith('theme-')) themes.push(c.substring(6)); });
+  });
+  const files = new Set(themes.map((t) => THEME_FONTS[t]).filter(Boolean));
+  const pageTheme = [...document.body.classList].some((c) => THEME_FONTS[c]);
+  if (!pageTheme) files.add('fonts');
+  return [...files];
+}
+
+/**
+ * load the font stylesheets for the page and set a session storage flag
  */
 async function loadFonts() {
-  await loadCSS(`${window.hlx.codeBasePath}/styles/fonts.css`);
+  await Promise.all(getFontFiles().map((f) => loadCSS(`${window.hlx.codeBasePath}/styles/${f}.css`)));
   try {
     if (!window.location.hostname.includes('localhost')) sessionStorage.setItem('fonts-loaded', 'true');
   } catch (e) {

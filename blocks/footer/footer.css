@@ -1,6 +1,11 @@
 footer {
-  background-color: var(--light-color);
+  background-color: var(--footer-bg, var(--light-color));
+  color: var(--footer-color, currentcolor);
   font-size: var(--body-font-size-xs);
+}
+
+footer .footer a:any-link {
+  color: var(--footer-link-color, var(--link-color));
 }
 
 footer .footer > div {

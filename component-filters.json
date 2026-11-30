@@ -15,7 +15,9 @@
       "hero",
       "cards",
       "columns",
-      "fragment"
+      "fragment",
+      "rich-text",
+      "search"
     ]
   },
   {
@@ -38,5 +40,91 @@
       "button",
       "title"
     ]
+  },
+  {
+    "id": "rich-text-rte",
+    "components": [
+      "richtext"
+    ],
+    "rte": {
+      "toolbar": {
+        "format": [
+          "bold",
+          "italic",
+          "underline",
+          "strike",
+          "code_inline"
+        ],
+        "blocks": [
+          "paragraph",
+          "h2",
+          "h3",
+          "h4",
+          "blockquote"
+        ],
+        "list": [
+          "bullet_list",
+          "ordered_list"
+        ],
+        "insert": [
+          "link",
+          "unlink"
+        ],
+        "sr_script": [
+          "superscript",
+          "subscript"
+        ],
+        "editor": [
+          "removeformat",
+          "paste_text"
+        ],
+        "advanced": [
+          "classes"
+        ],
+        "sections": [
+          "format",
+          "blocks",
+          "list",
+          "insert",
+          "sr_script",
+          "advanced",
+          "editor"
+        ]
+      },
+      "actions": {
+        "bold": {
+          "tag": "strong"
+        },
+        "italic": {
+          "tag": "em"
+        },
+        "classes": {
+          "label": "Styles",
+          "showMarkers": true,
+          "options": [
+            {
+              "value": "rte-highlight",
+              "label": "Highlight"
+            },
+            {
+              "value": "rte-pill",
+              "label": "Pill"
+            },
+            {
+              "value": "rte-accent",
+              "label": "Accent text"
+            },
+            {
+              "value": "rte-small",
+              "label": "Small print"
+            },
+            {
+              "value": "rte-lead",
+              "label": "Lead paragraph"
+            }
+          ]
+        }
+      }
+    }
   }
 ]

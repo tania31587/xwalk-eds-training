@@ -1,0 +1,108 @@
+/* Rich Text block – uses the shared theme tokens only (see styles/styles.css) */
+.rich-text {
+  box-sizing: border-box;
+}
+
+/* block styles */
+.rich-text.lead .rich-text-content p {
+  font-size: calc(var(--body-font-size-m) * 1.25);
+  line-height: 1.45;
+}
+
+.rich-text.callout {
+  border-radius: var(--button-radius, 8px);
+  padding: 24px;
+  background-color: var(--light-color);
+}
+
+.rich-text.quote {
+  border-inline-start: 4px solid var(--link-color);
+  padding: 8px 0 8px 24px;
+  font-family: var(--heading-font-family);
+  font-size: calc(var(--body-font-size-m) * 1.2);
+  font-style: italic;
+}
+
+.rich-text.dark,
+.rich-text.accent {
+  padding: 24px;
+}
+
+.rich-text.jackson-highlight {
+  padding-inline-start: 24px;
+}
+
+.rich-text.align-center {
+  text-align: center;
+}
+
+.rich-text.align-right {
+  text-align: right;
+}
+
+/* inline styles (UE "Styles" menu classes and their fallback formatting) */
+.rich-text .rte-highlight {
+  padding: 0 0.15em;
+  background-color: var(--surface-accent-color);
+  color: var(--on-surface-accent-color);
+  text-decoration: none;
+}
+
+.rich-text .rte-pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.1em 0.7em;
+  background-color: var(--highlight-border-color);
+  color: var(--button-primary-color, var(--background-color));
+  font-family: var(--body-font-family);
+  font-size: 0.8em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.rich-text .rte-accent,
+.rich-text .rte-accent * {
+  color: var(--link-color);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.rich-text .rte-small {
+  font-size: var(--body-font-size-xs);
+  vertical-align: baseline;
+}
+
+.rich-text p.rte-lead,
+.rich-text .rte-lead {
+  font-size: calc(var(--body-font-size-m) * 1.25);
+}
+
+/* trim outer margins (published page and editor canvas) */
+.rich-text .rich-text-content > :first-child,
+.rich-text .rich-text-content > .prosemirror-editor:first-child [contenteditable] > * {
+  margin-top: 0;
+}
+
+.rich-text .rich-text-content > :last-child,
+.rich-text .rich-text-content > .prosemirror-editor:last-child [contenteditable] > * {
+  margin-bottom: 0;
+}
+
+@media (width >= 900px) {
+  .rich-text.callout,
+  .rich-text.dark,
+  .rich-text.accent {
+    padding: 32px 40px;
+  }
+
+  .rich-text.two-columns .rich-text-content {
+    column-count: 2;
+    column-gap: 48px;
+  }
+
+  .rich-text.two-columns .rich-text-content h1,
+  .rich-text.two-columns .rich-text-content h2,
+  .rich-text.two-columns .rich-text-content > .prosemirror-editor:has(h1, h2) {
+    column-span: all;
+  }
+}

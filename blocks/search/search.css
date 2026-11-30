@@ -1,0 +1,78 @@
+/* Search block – styled only from theme tokens, same look for both providers */
+.search .search-form {
+  display: flex;
+  align-items: stretch;
+  max-width: 640px;
+  border: var(--button-border-width, 2px) solid var(--text-color);
+  border-radius: var(--button-radius, 2.4em);
+  background-color: var(--background-color);
+  overflow: hidden;
+}
+
+.search .search-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.search .search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 12px 16px;
+  background: transparent;
+  color: var(--text-color);
+  font-family: var(--body-font-family);
+  font-size: var(--body-font-size-s);
+}
+
+.search .search-input:focus {
+  outline: none;
+}
+
+.search .search-form:focus-within {
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
+}
+
+.search .search-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background-color: var(--button-primary-bg, var(--text-color));
+  color: var(--button-primary-color, var(--background-color));
+  cursor: pointer;
+}
+
+.search .search-submit:hover {
+  background-color: var(--button-primary-hover-bg, var(--dark-color));
+  color: var(--button-primary-hover-color, var(--light-color));
+}
+
+/* magnifier drawn with CSS so no icon file is needed */
+.search .search-icon {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+}
+
+.search .search-icon::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
+  width: 7px;
+  height: 2px;
+  background-color: currentcolor;
+  transform: rotate(45deg);
+}

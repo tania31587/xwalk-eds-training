@@ -46,47 +46,32 @@
   --surface-accent-color: #e8edff;
   --on-surface-accent-color: #131313;
   --highlight-border-color: #3b63fb;
+
+  /*
+   * Optional theme tokens. They are NOT set here on purpose: every rule that
+   * reads them has a fallback equal to the boilerplate look, so pages without
+   * a theme are unchanged. Themes set them below.
+   *   text:     --body-font-weight, --body-line-height
+   *   headings: --heading-font-weight, --heading-line-height, --heading-color,
+   *             --h1-color, --h2-font-family, --h2-font-weight, --h2-text-transform,
+   *             --h3-font-family, --h3-font-size, --h3-font-weight, --h3-color
+   *   links:    --link-font-weight, --link-text-transform
+   *   buttons:  --button-radius, --button-padding, --button-font-size,
+   *             --button-font-weight, --button-text-transform, --button-border-width,
+   *             --button-primary-bg, --button-primary-color, --button-primary-border,
+   *             --button-primary-hover-bg, --button-primary-hover-color,
+   *             --button-secondary-color, --button-secondary-border,
+   *             --button-secondary-padding, --button-secondary-icon
+   *   header:   --nav-link-font-weight
+   *   footer:   --footer-bg, --footer-color, --footer-link-color
+   */
 }
 
 /*
- * Page themes
- * The page "Theme" property (or a bulk metadata row such as /jackson/**)
- * becomes <meta name="theme">, which decorateTemplateAndTheme() adds as a
- * class on <body>. Each theme only overrides design tokens, so every block,
- * the header and the footer pick it up without theme-specific selectors.
+ * fallback fonts (size-matched so text does not shift when web fonts load).
+ * The four theme fallbacks are estimates: re-check them in a browser on a
+ * machine that has Arial and Georgia installed.
  */
-body.corporate {
-  --background-color: #fff;
-  --light-color: #eef3fb;
-  --dark-color: #0b3d91;
-  --text-color: #1b2a41;
-  --link-color: #0057b8;
-  --link-hover-color: #003f87;
-  --surface-dark-color: #0b2545;
-  --on-surface-dark-color: #fff;
-  --link-on-dark-color: #8ec5ff;
-  --surface-accent-color: #dceaff;
-  --on-surface-accent-color: #0b2545;
-  --highlight-border-color: #0057b8;
-}
-
-body.jackson {
-  --background-color: #fffaf3;
-  --light-color: #fbeedd;
-  --dark-color: #6b2c0f;
-  --text-color: #2b1a10;
-  --link-color: #b3410e;
-  --link-hover-color: #8a2f07;
-  --heading-font-family: georgia, 'Times New Roman', serif;
-  --surface-dark-color: #3a1d0c;
-  --on-surface-dark-color: #fff4e6;
-  --link-on-dark-color: #ffb37a;
-  --surface-accent-color: #f6d7b0;
-  --on-surface-accent-color: #2b1a10;
-  --highlight-border-color: #e07a1f;
-}
-
-/* fallback fonts */
 @font-face {
   font-family: roboto-condensed-fallback;
   size-adjust: 88.82%;
@@ -97,6 +82,30 @@ body.jackson {
   font-family: roboto-fallback;
   size-adjust: 99.529%;
   src: local('Arial');
+}
+
+@font-face {
+  font-family: dm-sans-fallback;
+  size-adjust: 104%;
+  src: local('Arial');
+}
+
+@font-face {
+  font-family: playfair-fallback;
+  size-adjust: 90%;
+  src: local('Georgia');
+}
+
+@font-face {
+  font-family: jost-fallback;
+  size-adjust: 94%;
+  src: local('Arial');
+}
+
+@font-face {
+  font-family: libre-baskerville-fallback;
+  size-adjust: 114%;
+  src: local('Georgia');
 }
 
 @media (width >= 900px) {
@@ -116,6 +125,244 @@ body.jackson {
   }
 }
 
+/*
+ * Brand themes (values from docs/jackson-style-audit.md)
+ * The page "Theme" property or a bulk metadata row (e.g. /jackson/**)
+ * becomes <meta name="theme">, which decorateTemplateAndTheme() adds as a
+ * class on <body>. The same tokens also apply to a single section or block
+ * via .theme-<name>. Themes only set tokens: no block needs theme selectors.
+ */
+
+/* Jackson.com (consumer) – also the base for State Farm */
+body.jackson,
+body.jackson-statefarm,
+main .theme-jackson,
+main .theme-jackson-statefarm {
+  --background-color: #fff;
+  --light-color: #f8f5f4;
+  --dark-color: #474546;
+  --text-color: #000;
+  --link-color: #eb0028;
+  --link-hover-color: #b8001f;
+  --link-font-weight: 600;
+  --body-font-family: 'DM Sans', dm-sans-fallback, sans-serif;
+  --heading-font-family: 'Playfair Display', playfair-fallback, serif;
+  --heading-font-weight: 700;
+  --heading-line-height: 1.25;
+  --heading-color: #5c2642;
+  --h1-color: #eb0028;
+  --body-font-size-m: 15.2px;
+  --body-font-size-s: 14px;
+  --body-font-size-xs: 13px;
+  --body-line-height: 1.37;
+  --heading-font-size-xxl: 28.8px;
+  --heading-font-size-xl: 32px;
+  --heading-font-size-l: 27.2px;
+  --heading-font-size-m: 22px;
+  --heading-font-size-s: 20px;
+  --heading-font-size-xs: 18px;
+  --button-radius: 0;
+  --button-padding: 8px 25px;
+  --button-font-size: 16px;
+  --button-font-weight: 600;
+  --button-text-transform: uppercase;
+  --button-primary-bg: #eb0028;
+  --button-primary-color: #fff;
+  --button-primary-border: #eb0028;
+  --button-primary-hover-bg: #b8001f;
+  --button-primary-hover-color: #fff;
+  --button-secondary-color: #000;
+  --button-secondary-border: transparent;
+  --button-secondary-padding: 8px 0;
+  --button-secondary-icon: '→';
+  --surface-dark-color: #474546;
+  --on-surface-dark-color: #fff;
+  --link-on-dark-color: #fff;
+  --surface-accent-color: #dbcfc7;
+  --on-surface-accent-color: #000;
+  --highlight-border-color: #eb0028;
+  --nav-link-font-weight: 400;
+  --footer-bg: #dbcfc7;
+  --footer-color: #474546;
+  --footer-link-color: #474546;
+}
+
+/* State Farm partner hub – Jackson base with Apercu-style headings (to confirm) */
+body.jackson-statefarm,
+main .theme-jackson-statefarm {
+  --light-color: #ededed;
+  --heading-font-family: 'DM Sans', dm-sans-fallback, sans-serif;
+  --heading-font-weight: 600;
+  --heading-color: #000;
+  --h1-color: #000;
+  --h3-color: #474546;
+  --heading-font-size-xl: 22px;
+  --heading-font-size-l: 12.8px;
+  --link-color: #474546;
+  --link-hover-color: #eb0028;
+  --link-font-weight: 800;
+}
+
+/* Jackson Financial Professionals */
+body.jackson-fp,
+main .theme-jackson-fp {
+  --background-color: #fff;
+  --light-color: #ebebeb;
+  --dark-color: #474546;
+  --text-color: #000;
+  --link-color: #000;
+  --link-hover-color: #3b052e;
+  --link-font-weight: 400;
+  --body-font-family: 'DM Sans', dm-sans-fallback, sans-serif;
+  --heading-font-family: 'Playfair Display', playfair-fallback, serif;
+  --heading-font-weight: 700;
+  --heading-line-height: 1.17;
+  --heading-color: #3b052e;
+  --h1-color: #3b052e;
+  --h3-font-family: 'DM Sans', dm-sans-fallback, sans-serif;
+  --h3-font-size: 14px;
+  --h3-font-weight: 700;
+  --h3-color: #000;
+  --body-font-size-m: 16px;
+  --body-font-size-s: 14px;
+  --body-font-size-xs: 12px;
+  --body-line-height: 1.5;
+  --heading-font-size-xxl: 48px;
+  --heading-font-size-xl: 36px;
+  --heading-font-size-l: 14px;
+  --heading-font-size-m: 22px;
+  --heading-font-size-s: 18px;
+  --heading-font-size-xs: 16px;
+  --button-radius: 27px;
+  --button-padding: 15px 32px 14px;
+  --button-font-size: 16px;
+  --button-font-weight: 700;
+  --button-text-transform: none;
+  --button-border-width: 1px;
+  --button-primary-bg: #fff;
+  --button-primary-color: #000;
+  --button-primary-border: #000;
+  --button-primary-hover-bg: #000;
+  --button-primary-hover-color: #fff;
+  --button-secondary-color: #000;
+  --button-secondary-border: #000;
+  --surface-dark-color: #000;
+  --on-surface-dark-color: #fff;
+  --link-on-dark-color: #fff;
+  --surface-accent-color: #d4b5a3;
+  --on-surface-accent-color: #000;
+  --highlight-border-color: #3b052e;
+  --nav-link-font-weight: 400;
+  --footer-bg: #000;
+  --footer-color: #fff;
+  --footer-link-color: #fff;
+}
+
+/* PPM America */
+body.ppm,
+main .theme-ppm {
+  --background-color: #fff;
+  --light-color: #f4f4f4;
+  --dark-color: #004f59;
+  --text-color: #25282a;
+  --link-color: #6a737b;
+  --link-hover-color: #008578;
+  --link-font-weight: 700;
+  --link-text-transform: uppercase;
+  --body-font-family: jost, jost-fallback, sans-serif;
+  --body-font-weight: 300;
+  --heading-font-family: 'Libre Baskerville', libre-baskerville-fallback, serif;
+  --heading-font-weight: 400;
+  --heading-line-height: 1.2;
+  --heading-color: #25282a;
+  --h2-font-family: jost, jost-fallback, sans-serif;
+  --h2-font-weight: 700;
+  --h2-text-transform: uppercase;
+  --body-font-size-m: 18px;
+  --body-font-size-s: 16px;
+  --body-font-size-xs: 14px;
+  --body-line-height: 1.78;
+  --heading-font-size-xxl: 40px;
+  --heading-font-size-xl: 20px;
+  --heading-font-size-l: 24px;
+  --heading-font-size-m: 20px;
+  --heading-font-size-s: 18px;
+  --heading-font-size-xs: 16px;
+  --button-radius: 2px;
+  --button-padding: 10px 60px;
+  --button-font-size: 16px;
+  --button-font-weight: 300;
+  --button-text-transform: none;
+  --button-primary-bg: #008578;
+  --button-primary-color: #fff;
+  --button-primary-border: #008578;
+  --button-primary-hover-bg: #004f59;
+  --button-primary-hover-color: #fff;
+  --button-secondary-color: #008578;
+  --button-secondary-border: #008578;
+  --surface-dark-color: #004f59;
+  --on-surface-dark-color: #fff;
+  --link-on-dark-color: #5bc2e7;
+  --surface-accent-color: #5bc2e7;
+  --on-surface-accent-color: #323232;
+  --highlight-border-color: #008578;
+  --nav-link-font-weight: 400;
+  --footer-bg: #004f59;
+  --footer-color: #fff;
+  --footer-link-color: #fff;
+}
+
+@media (width >= 900px) {
+  body.jackson,
+  body.jackson-statefarm,
+  main .theme-jackson,
+  main .theme-jackson-statefarm {
+    --body-font-size-m: 19px;
+    --body-font-size-s: 16px;
+    --body-font-size-xs: 14px;
+    --heading-line-height: 1.22;
+    --heading-font-size-xxl: 46px;
+    --heading-font-size-xl: 40px;
+    --heading-font-size-l: 34px;
+    --heading-font-size-m: 24px;
+    --heading-font-size-s: 20px;
+    --heading-font-size-xs: 18px;
+  }
+
+  body.jackson-statefarm,
+  main .theme-jackson-statefarm {
+    --heading-font-size-xl: 22px;
+    --heading-font-size-l: 16px;
+  }
+
+  body.jackson-fp,
+  main .theme-jackson-fp {
+    --heading-line-height: 1.2;
+    --heading-font-size-xxl: 72px;
+    --heading-font-size-xl: 48px;
+  }
+
+  body.ppm,
+  main .theme-ppm {
+    --heading-font-size-xxl: 48px;
+    --heading-font-size-xl: 24px;
+    --heading-font-size-l: 32px;
+  }
+}
+
+/* a section or block with its own theme also takes that theme's base text style */
+main .theme-jackson,
+main .theme-jackson-fp,
+main .theme-jackson-statefarm,
+main .theme-ppm {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-family: var(--body-font-family);
+  font-size: var(--body-font-size-m);
+  font-weight: var(--body-font-weight, 400);
+  line-height: var(--body-line-height, 1.6);
+}
+
 body {
   display: none;
   margin: 0;
@@ -123,7 +370,8 @@ body {
   color: var(--text-color);
   font-family: var(--body-font-family);
   font-size: var(--body-font-size-m);
-  line-height: 1.6;
+  font-weight: var(--body-font-weight, 400);
+  line-height: var(--body-line-height, 1.6);
 }
 
 body.appear {
@@ -152,15 +400,32 @@ h5,
 h6 {
   margin-top: 0.8em;
   margin-bottom: 0.25em;
+  color: var(--heading-color, currentcolor);
   font-family: var(--heading-font-family);
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: var(--heading-font-weight, 600);
+  line-height: var(--heading-line-height, 1.25);
   scroll-margin: 40px;
 }
 
-h1 { font-size: var(--heading-font-size-xxl); }
-h2 { font-size: var(--heading-font-size-xl); }
-h3 { font-size: var(--heading-font-size-l); }
+h1 {
+  color: var(--h1-color, var(--heading-color, currentcolor));
+  font-size: var(--heading-font-size-xxl);
+}
+
+h2 {
+  font-family: var(--h2-font-family, var(--heading-font-family));
+  font-size: var(--heading-font-size-xl);
+  font-weight: var(--h2-font-weight, var(--heading-font-weight, 600));
+  text-transform: var(--h2-text-transform, none);
+}
+
+h3 {
+  color: var(--h3-color, var(--heading-color, currentcolor));
+  font-family: var(--h3-font-family, var(--heading-font-family));
+  font-size: var(--h3-font-size, var(--heading-font-size-l));
+  font-weight: var(--h3-font-weight, var(--heading-font-weight, 600));
+}
+
 h4 { font-size: var(--heading-font-size-m); }
 h5 { font-size: var(--heading-font-size-s); }
 h6 { font-size: var(--heading-font-size-xs); }
@@ -202,7 +467,9 @@ button {
 /* links */
 a:any-link {
   color: var(--link-color);
+  font-weight: var(--link-font-weight, inherit);
   text-decoration: none;
+  text-transform: var(--link-text-transform, none);
   overflow-wrap: break-word;
 }
 
@@ -224,13 +491,15 @@ button.button {
   justify-content: center;
   max-width: 100%;
   margin: 0;
-  border: 2px solid transparent;
-  border-radius: 2.4em;
-  padding: 0.5em 1.2em;
+  border: var(--button-border-width, 2px) solid transparent;
+  border-radius: var(--button-radius, 2.4em);
+  padding: var(--button-padding, 0.5em 1.2em);
   font: inherit;
-  font-weight: 500;
+  font-size: var(--button-font-size, inherit);
+  font-weight: var(--button-font-weight, 500);
   line-height: 1.25;
   text-decoration: none;
+  text-transform: var(--button-text-transform, none);
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -245,18 +514,18 @@ button.button:disabled {
 
 a.button.primary,
 button.button.primary {
-  border-color: var(--text-color);
-  background-color: var(--text-color);
-  color: var(--background-color);
+  border-color: var(--button-primary-border, var(--text-color));
+  background-color: var(--button-primary-bg, var(--text-color));
+  color: var(--button-primary-color, var(--background-color));
 }
 
 a.button.primary:hover,
 a.button.primary:focus-visible,
 button.button.primary:hover,
 button.button.primary:focus-visible {
-  border-color: var(--dark-color);
-  background-color: var(--dark-color);
-  color: var(--light-color);
+  border-color: var(--button-primary-hover-bg, var(--dark-color));
+  background-color: var(--button-primary-hover-bg, var(--dark-color));
+  color: var(--button-primary-hover-color, var(--light-color));
 }
 
 a.button.primary[aria-disabled="true"],
@@ -272,16 +541,22 @@ button.button.primary:disabled:focus-visible {
 
 a.button.secondary,
 button.button.secondary {
-  border-color: var(--text-color);
+  border-color: var(--button-secondary-border, var(--text-color));
   background-color: transparent;
-  color: var(--text-color);
+  color: var(--button-secondary-color, var(--text-color));
+  padding: var(--button-secondary-padding, var(--button-padding, 0.5em 1.2em));
+}
+
+a.button.secondary::before {
+  content: var(--button-secondary-icon, none);
+  margin-inline-end: 0.5em;
 }
 
 a.button.secondary:hover,
 a.button.secondary:focus-visible,
 button.button.secondary:hover,
 button.button.secondary:focus-visible {
-  border-color: var(--dark-color);
+  border-color: var(--button-secondary-border, var(--dark-color));
   background-color: var(--light-color);
   color: var(--dark-color);
 }
@@ -371,41 +646,57 @@ main .section.highlight {
 }
 
 /*
- * Section styles (authored via the section "Style" field in Universal Editor).
- * They re-map the tokens locally, so links, buttons and blocks inside the
- * section adapt, and the colors follow the active page theme.
+ * Section and block styles (section "Style" field, Rich Text block "Style").
+ * They re-map the tokens locally, so links, buttons, headings and blocks
+ * inside adapt, and the colors follow the active theme.
  */
-main .section.dark {
+main .section.dark,
+main .rich-text.dark {
   --background-color: var(--surface-dark-color);
   --text-color: var(--on-surface-dark-color);
   --link-color: var(--link-on-dark-color);
   --link-hover-color: var(--on-surface-dark-color);
   --dark-color: var(--on-surface-dark-color);
   --light-color: var(--surface-dark-color);
+  --heading-color: var(--on-surface-dark-color);
+  --h1-color: var(--on-surface-dark-color);
+  --h3-color: var(--on-surface-dark-color);
+  --button-primary-bg: var(--on-surface-dark-color);
+  --button-primary-border: var(--on-surface-dark-color);
+  --button-primary-color: var(--surface-dark-color);
+  --button-secondary-color: var(--on-surface-dark-color);
+  --button-secondary-border: var(--on-surface-dark-color);
 
   background-color: var(--background-color);
   color: var(--text-color);
-  margin: 0;
-  padding: 40px 0;
 }
 
-main .section.accent {
+main .section.accent,
+main .rich-text.accent {
   --background-color: var(--surface-accent-color);
   --text-color: var(--on-surface-accent-color);
 
   background-color: var(--background-color);
   color: var(--text-color);
+}
+
+main .section.dark,
+main .section.accent {
   margin: 0;
   padding: 40px 0;
 }
 
-main .section.jackson-highlight > div {
+main .section.jackson-highlight > div,
+main .rich-text.jackson-highlight {
   border-inline-start: 6px solid var(--highlight-border-color);
 }
 
 main .section.jackson-highlight h1,
 main .section.jackson-highlight h2,
-main .section.jackson-highlight h3 {
+main .section.jackson-highlight h3,
+main .rich-text.jackson-highlight h1,
+main .rich-text.jackson-highlight h2,
+main .rich-text.jackson-highlight h3 {
   color: var(--link-color);
   font-family: var(--heading-font-family);
   font-style: italic;
