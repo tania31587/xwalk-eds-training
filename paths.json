@@ -1,7 +1,8 @@
 {
   "mappings": [
     "/content/page-styling/:/",
-    "/content/page-styling/metadata:/metadata.json"
+    "/content/page-styling/metadata:/metadata.json",
+    "/content/page-styling/fund-literature/fund-documents:/fund-literature/fund-documents.json"
   ],
   "includes": [
     "/content/page-styling/"

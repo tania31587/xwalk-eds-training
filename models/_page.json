@@ -50,6 +50,23 @@
               "value": "ppm"
             }
           ]
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "header",
+          "label": "Header style",
+          "description": "Compact shows only the logo and the links of the nav fragment (for example a back link) and hides the footer. Used on fund literature pages. Leave on Default to inherit from the bulk metadata.",
+          "options": [
+            {
+              "name": "Default",
+              "value": ""
+            },
+            {
+              "name": "Compact (logo and links, no footer)",
+              "value": "compact"
+            }
+          ]
         }
       ]
     }

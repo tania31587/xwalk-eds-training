@@ -272,3 +272,85 @@ header nav .nav-sections ul > li > ul > li {
 header nav .nav-tools {
   grid-area: tools;
 }
+
+/* compact header (page metadata "header: compact"), e.g. fund literature pages:
+   brand on the left, plain links on the right, no menu. */
+header .nav-wrapper:has(> nav.nav-compact) {
+  background-color: var(--compact-header-bg, #3b3b3b);
+  color: var(--compact-header-color, #fff);
+}
+
+header nav.nav-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  max-width: none;
+  height: var(--nav-height);
+  padding: 0 16px;
+}
+
+header nav.nav-compact .nav-brand {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+header nav.nav-compact .nav-brand img {
+  display: block;
+  width: auto;
+  max-width: 160px;
+  height: 32px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+header nav.nav-compact .nav-brand a:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+header nav.nav-compact .nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--body-font-size-xs, 14px);
+  line-height: 1.3;
+}
+
+header nav.nav-compact .nav-links a:any-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: currentcolor;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+header nav.nav-compact .nav-links a.nav-link-back::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-bottom: 2px solid currentcolor;
+  border-left: 2px solid currentcolor;
+  transform: rotate(45deg);
+}
+
+header nav.nav-compact .nav-links a:any-link:hover,
+header nav.nav-compact .nav-links a:any-link:focus-visible {
+  text-decoration: underline;
+}
+
+header nav.nav-compact .nav-links a:any-link:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+@media (width >= 900px) {
+  header nav.nav-compact {
+    padding: 0 32px;
+  }
+}

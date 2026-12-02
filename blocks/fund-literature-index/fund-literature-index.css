@@ -1,0 +1,242 @@
+/* Fund literature index: stacked fund cards on small screens, a table from 900px.
+   Theme tokens (optional): --fund-literature-index-head-bg, --fund-literature-index-head-color,
+   --fund-literature-index-border-color */
+.fund-literature-index {
+  --fli-head-bg: var(--fund-literature-index-head-bg, #918f90);
+  --fli-head-color: var(--fund-literature-index-head-color, #fff);
+  --fli-border: var(--fund-literature-index-border-color, #d8d8d8);
+
+  font-size: var(--body-font-size-s);
+  line-height: var(--body-line-height, 1.5);
+}
+
+.fund-literature-index[aria-busy='true'] {
+  min-height: 50vh;
+}
+
+.fund-literature-index .fund-literature-index-status,
+.fund-literature-index .fund-literature-index-no-match {
+  margin: 16px 0;
+}
+
+/* filter */
+.fund-literature-index .fund-literature-index-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.fund-literature-index .fund-literature-index-filter label {
+  font-weight: 600;
+}
+
+.fund-literature-index .fund-literature-index-filter input {
+  box-sizing: border-box;
+  flex: 1 1 240px;
+  max-width: 400px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--dark-color);
+  border-radius: 0;
+  font: inherit;
+  color: var(--text-color);
+  background-color: var(--background-color);
+}
+
+.fund-literature-index .fund-literature-index-filter .fund-literature-index-count {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--body-font-size-xs);
+}
+
+.fund-literature-index .fund-literature-index-filter .fund-literature-index-no-match {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* table */
+.fund-literature-index table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: inherit;
+}
+
+.fund-literature-index caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fund-literature-index th,
+.fund-literature-index td {
+  padding: 0;
+  border: 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.fund-literature-index a {
+  font-weight: var(--link-font-weight, normal);
+  overflow-wrap: anywhere;
+}
+
+.fund-literature-index ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fund-literature-index li + li {
+  margin-top: 4px;
+}
+
+/* mobile and tablet: each fund is a card (table semantics stay in the markup) */
+.fund-literature-index table,
+.fund-literature-index tbody,
+.fund-literature-index tr,
+.fund-literature-index th,
+.fund-literature-index td {
+  display: block;
+}
+
+.fund-literature-index thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.fund-literature-index tbody tr {
+  margin-bottom: 16px;
+  border: 1px solid var(--fli-border);
+}
+
+.fund-literature-index tbody tr[hidden] {
+  display: none;
+}
+
+.fund-literature-index tbody th {
+  padding: 12px 16px;
+  background-color: var(--fli-head-bg);
+  color: var(--fli-head-color);
+  font-weight: 600;
+}
+
+.fund-literature-index tbody th a:any-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.fund-literature-index tbody td {
+  padding: 12px 16px;
+  border-top: 1px solid var(--fli-border);
+}
+
+.fund-literature-index tbody td::before {
+  content: attr(data-label);
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.fund-literature-index tbody td.fund-literature-index-empty {
+  display: none;
+}
+
+@media (width >= 600px) {
+  .fund-literature-index tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fund-literature-index tbody th {
+    grid-column: 1 / -1;
+  }
+
+  .fund-literature-index tbody td:nth-of-type(even) {
+    border-left: 1px solid var(--fli-border);
+  }
+}
+
+/* desktop: full table */
+@media (width >= 900px) {
+  .fund-literature-index table {
+    display: table;
+    table-layout: fixed;
+  }
+
+  .fund-literature-index thead {
+    position: static;
+    display: table-header-group;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .fund-literature-index tbody {
+    display: table-row-group;
+  }
+
+  .fund-literature-index tr,
+  .fund-literature-index tbody tr {
+    display: table-row;
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid var(--fli-border);
+  }
+
+  .fund-literature-index th,
+  .fund-literature-index td,
+  .fund-literature-index tbody th,
+  .fund-literature-index tbody td,
+  .fund-literature-index tbody td.fund-literature-index-empty {
+    display: table-cell;
+    padding: 10px 12px;
+    border: 0;
+  }
+
+  .fund-literature-index tbody td:nth-of-type(even) {
+    border-left: 0;
+  }
+
+  .fund-literature-index thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: var(--fli-head-bg);
+    color: var(--fli-head-color);
+    font-weight: 600;
+    vertical-align: bottom;
+  }
+
+  .fund-literature-index tbody th {
+    background-color: transparent;
+    color: inherit;
+    font-weight: 600;
+  }
+
+  .fund-literature-index tbody th a:any-link {
+    color: var(--link-color);
+    text-decoration: none;
+  }
+
+  .fund-literature-index tbody th a:hover {
+    color: var(--link-hover-color);
+    text-decoration: underline;
+  }
+
+  .fund-literature-index tbody td::before {
+    content: none;
+  }
+
+  .fund-literature-index thead th:first-child {
+    width: 24%;
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "variantName": "fund-literature-index",
+  "baseBlock": "custom",
+  "canonicalModel": "simple",
+  "purpose": "Fund literature index (/fund-literature.html): a table of every fund with links to each of its documents on the fund's PDF viewer page, rendered from the shared fund documents sheet.",
+  "visualCharacteristics": {
+    "header": "header row with background #918f90 and white text: Fund Name | Prospectus | Statement of Additional Information (SAI) | Shareholder Reports | Financial Statements | Quarterly Holdings",
+    "rows": "one row per fund (121 live); fund name linked to the fund page, each column lists that fund's document links, one per line",
+    "mobile": "below 900px each fund is a stacked card: grey fund name bar, then each group label with its links (two columns from 600px)"
+  },
+  "contentPattern": {
+    "blockRows": ["sheet (link)", "filter (true/false)"],
+    "dataSource": "Shared fund documents sheet (/fund-literature/fund-documents.json): fundKey, fundName, pagePath, tabId, label, indexLabel (optional short link label), group, order, pdfPath, shared",
+    "links": "<pagePath>?tabId=<tabId>; fund name links to <pagePath>",
+    "groups": ["Prospectus", "SAI", "Shareholder Reports", "Financial Statements", "Quarterly Holdings"]
+  },
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "One block on the fund literature index page, below the H1. Leave Documents sheet at its default unless the page should read another sheet. Fund order is the order in which the funds first appear in the sheet; documents follow the order column. Add or fix a document in the sheet, never in the page.",
+  "reuseGuidance": "Reuse wherever a list of funds and their viewer deep links is needed. Tab IDs are an external contract shared with the pdf-viewer block: keep them unchanged. Use the indexLabel column for short link texts (SAI, Q1 Holdings) instead of renaming viewer tab labels."
+}

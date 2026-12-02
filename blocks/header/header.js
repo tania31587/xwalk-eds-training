@@ -1,4 +1,5 @@
 import { getMetadata } from '../../scripts/aem.js';
+import { isCompactHeader } from '../../scripts/scripts.js';
 import { loadFragment } from '../fragment/fragment.js';
 
 // media query match that indicates mobile/tablet width
@@ -109,6 +110,60 @@ function toggleMenu(nav, navSections, forceExpanded = null) {
 }
 
 /**
+ * Removes the button styling the default content decoration adds to links.
+ * @param {Element} link The link element
+ */
+function unstyleLink(link) {
+  link.classList.remove('button', 'primary', 'secondary');
+  if (!link.className) link.removeAttribute('class');
+}
+
+/**
+ * Builds the compact header (page metadata "header: compact"): the brand
+ * (first section of the nav fragment) on the left, and the top-level links of
+ * the other sections as plain links on the right, e.g. "Back to fund literature".
+ * No navigation menu, hamburger, dropdowns or search.
+ * @param {Element} block The header block element
+ * @param {Element} fragment The loaded nav fragment
+ */
+function decorateCompact(block, fragment) {
+  const sections = fragment ? [...fragment.children] : [];
+
+  const brand = document.createElement('div');
+  brand.className = 'nav-brand';
+  const brandContent = sections[0]?.querySelector('.default-content-wrapper') || sections[0];
+  if (brandContent) brand.append(...brandContent.children);
+  brand.querySelectorAll('.button-container').forEach((p) => p.removeAttribute('class'));
+  brand.querySelectorAll('a').forEach(unstyleLink);
+
+  const links = document.createElement('ul');
+  links.className = 'nav-links';
+  sections.slice(1).forEach((section) => {
+    section.querySelectorAll('a[href]').forEach((link) => {
+      // skip links inside nested lists (dropdown items of the full navigation)
+      if (link.closest('li li')) return;
+      unstyleLink(link);
+      if (/^back\b/i.test(link.textContent.trim())) link.classList.add('nav-link-back');
+      const item = document.createElement('li');
+      item.append(link);
+      links.append(item);
+    });
+  });
+
+  const nav = document.createElement('nav');
+  nav.id = 'nav';
+  nav.className = 'nav-compact';
+  nav.setAttribute('aria-label', 'Site');
+  nav.append(brand);
+  if (links.children.length) nav.append(links);
+
+  const navWrapper = document.createElement('div');
+  navWrapper.className = 'nav-wrapper';
+  navWrapper.append(nav);
+  block.append(navWrapper);
+}
+
+/**
  * loads and decorates the header, mainly the nav
  * @param {Element} block The header block element
  */
@@ -120,6 +175,10 @@ export default async function decorate(block) {
 
   // decorate nav DOM
   block.textContent = '';
+  if (isCompactHeader()) {
+    decorateCompact(block, fragment);
+    return;
+  }
   const nav = document.createElement('nav');
   nav.id = 'nav';
   while (fragment.firstElementChild) nav.append(fragment.firstElementChild);
