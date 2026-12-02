@@ -64,7 +64,9 @@
         "columns",
         "fragment",
         "rich-text",
-        "search"
+        "search",
+        "pdf-viewer",
+        "fund-literature-index"
       ]
     }
   ]

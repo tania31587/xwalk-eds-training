@@ -1,0 +1,104 @@
+{
+  "definitions": [
+    {
+      "title": "Pdf Viewer",
+      "id": "pdf-viewer",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "PDF Viewer",
+              "model": "pdf-viewer",
+              "filter": "pdf-viewer"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Pdf Viewer Item",
+      "id": "pdf-viewer-item",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "PDF Viewer Tab",
+              "model": "pdf-viewer-item"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "pdf-viewer",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "fundName",
+          "label": "Fund name",
+          "description": "Shown as the page heading in the title bar. Empty = fund name from the documents sheet, then the page title."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "fundKey",
+          "label": "Fund key",
+          "description": "Matches the fundKey column of the documents sheet. Empty = page name, e.g. jnl-mellon-consumer-staples-sector-fund."
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "sheet",
+          "label": "Documents sheet",
+          "description": "Spreadsheet with one row per fund and document. Used only when no tabs are authored below. Empty = /fund-literature/fund-documents."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "defaultTab",
+          "label": "Default tab ID",
+          "description": "Tab opened first, e.g. sp. Empty = first tab. A ?tabId= value in the URL always wins."
+        }
+      ]
+    },
+    {
+      "id": "pdf-viewer-item",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "label",
+          "label": "Tab label",
+          "description": "e.g. Summary Prospectus"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "tabId",
+          "label": "Tab ID",
+          "description": "Unique on the page, used in ?tabId= links. Standard IDs: sp, p, sai, ar-a, ar-i, sar-a, sar-i, ar, safs, q1-holdings, q3-holdings."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "document",
+          "label": "Document path (PDF)",
+          "description": "Path on the PDF document store, e.g. /pdf/jnlst/jnlst-prospectus.pdf"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "pdf-viewer",
+      "components": [
+        "pdf-viewer-item"
+      ]
+    }
+  ]
+}

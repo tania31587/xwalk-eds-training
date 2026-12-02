@@ -9,7 +9,18 @@ import {
   loadSection,
   loadSections,
   loadCSS,
+  getMetadata,
 } from './aem.js';
+
+/**
+ * Whether the page uses the compact header (page metadata "header: compact",
+ * set in page properties or the bulk metadata sheet). Compact pages show only
+ * the logo and the links of the nav fragment, and have no footer.
+ * @returns {boolean}
+ */
+export function isCompactHeader() {
+  return getMetadata('header').trim().toLowerCase() === 'compact';
+}
 
 /**
  * Moves all the attributes from a given elmenet to another given element.
@@ -156,6 +167,7 @@ export function decorateMain(main) {
 async function loadEager(doc) {
   document.documentElement.lang = 'en';
   decorateTemplateAndTheme();
+  if (isCompactHeader()) document.body.classList.add('header-compact');
   const main = doc.querySelector('main');
   if (main) {
     decorateMain(main);
@@ -187,7 +199,9 @@ async function loadLazy(doc) {
   const element = hash ? doc.getElementById(hash.substring(1)) : false;
   if (hash && element) element.scrollIntoView();
 
-  loadFooter(doc.querySelector('footer'));
+  const footer = doc.querySelector('footer');
+  if (isCompactHeader()) footer?.remove();
+  else loadFooter(footer);
 
   loadCSS(`${window.hlx.codeBasePath}/styles/lazy-styles.css`);
   loadFonts();

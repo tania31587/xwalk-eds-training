@@ -1,0 +1,21 @@
+{
+  "variantName": "pdf-viewer",
+  "baseBlock": "custom",
+  "canonicalModel": "container",
+  "purpose": "Fund literature viewer: a title bar with the fund name, a bar of document tabs and an embedded PDF.js viewer for the selected document.",
+  "visualCharacteristics": {
+    "titleBar": "dark bar (#3b3b3b) with the white fund name, 20px, as the page H1",
+    "tabBar": "red bar (#cb2e2e), white 13px labels; active tab #a31906 with a 2px white bottom border; one row about 82px tall on desktop, horizontally scrollable row on mobile",
+    "viewer": "PDF.js pages on a grey stage below a small toolbar (page n of N, zoom, fit width, download, open in new tab); height about the viewport minus the bars"
+  },
+  "contentPattern": {
+    "blockRows": ["fundName", "fundKey", "sheet (link)", "defaultTab"],
+    "itemRows": ["label | tabId | document path (/pdf/...)"],
+    "dataSource": "Authored items override the documents sheet (/fund-literature/fund-documents.json, columns fundKey, fundName, pagePath, tabId, label, group, order, pdfPath, shared)",
+    "tabIds": ["sp", "p", "sai", "ar-a", "ar-i", "sar-a", "sar-i", "ar", "safs", "q1-holdings", "q3-holdings"]
+  },
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "One block per fund literature page (/fund-literature/<fund>). Usually leave all fields empty except, if needed, Fund key: the tabs come from the shared fund documents sheet. Author PDF Viewer Tab items only for one-off pages that are not in the sheet.",
+  "reuseGuidance": "Reuse for any page that shows a set of PDFs as tabs. Tab IDs are an external contract (?tabId= deep links from the fund literature index and other sites): never rename them. An unknown ?tabId opens the first tab."
+}

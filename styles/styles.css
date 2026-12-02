@@ -62,8 +62,12 @@
    *             --button-primary-hover-bg, --button-primary-hover-color,
    *             --button-secondary-color, --button-secondary-border,
    *             --button-secondary-padding, --button-secondary-icon
-   *   header:   --nav-link-font-weight
+   *   header:   --nav-link-font-weight, --compact-header-bg, --compact-header-color
    *   footer:   --footer-bg, --footer-color, --footer-link-color
+   *   pdf viewer: --pdf-viewer-bar-bg, --pdf-viewer-bar-color, --pdf-viewer-tab-bg,
+   *             --pdf-viewer-tab-active-bg, --pdf-viewer-tab-color, --pdf-viewer-stage-bg
+   *   fund literature index: --fund-literature-index-head-bg,
+   *             --fund-literature-index-head-color, --fund-literature-index-border-color
    */
 }
 
