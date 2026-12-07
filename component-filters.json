@@ -18,6 +18,7 @@
       "fragment",
       "rich-text",
       "search",
+      "document-tabs",
       "pdf-viewer",
       "fund-literature-index"
     ]
@@ -44,9 +45,9 @@
     ]
   },
   {
-    "id": "pdf-viewer",
+    "id": "document-tabs",
     "components": [
-      "pdf-viewer-item"
+      "document-tab"
     ]
   },
   {

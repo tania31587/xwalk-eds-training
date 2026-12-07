@@ -1,26 +1,44 @@
 /**
- * PDF Viewer block (fund literature viewer)
+ * PDF Viewer block: a toolbar and a PDF.js viewer for one PDF at a time.
  *
  * Authored rows (xwalk renders one row per field, in model order):
- *   1 fundName   – page heading in the title bar (optional)
- *   2 fundKey    – key in the documents sheet (optional, default = page name)
- *   3 sheet      – documents sheet link (optional, default /fund-literature/fund-documents)
- *   4 defaultTab – tab opened first (optional, ?tabId= wins)
- * followed by pdf-viewer-item rows with three cells: label | tabId | document.
+ *   1 document – document path (PDF), optional, for standalone use
  *
- * Tabs: authored items win. Without items, the tabs come from the sheet rows
- * whose fundKey matches, sorted by "order".
+ * Where the document comes from, in this order:
+ *   1. a Document Tabs block (default mode) in the same section that pairs with
+ *      this viewer (see findPairedTabs): its current selection
+ *      (tabsBlock.documentTabsSelection) and every 'document-tabs:change' event;
+ *   2. the block's own Document path;
+ *   3. neither: TEMPORARY legacy fallback for fund pages authored before the
+ *      Document Tabs block existed (title bar + tabs built in code).
  *
- * PDF.js (vendored in ./lib) is loaded without blocking decorate(): the title
- * and tab bar are built first, the viewer renders when the library arrives.
+ * PDF.js (vendored in ./lib) is loaded without blocking decorate().
  */
 
 import { loadCSS } from '../../scripts/aem.js';
-import { moveInstrumentation } from '../../scripts/scripts.js';
-import { documentsForFund, fetchFundDocuments } from '../../scripts/fund-documents.js';
+import { fetchFundData, fetchTexts, format } from '../../scripts/fund-documents.js';
+import {
+  CHANGE_EVENT, buildDocumentTabs, findPairedTabs, toDocumentUrl,
+} from '../document-tabs/document-tabs.js';
 
-const ERROR_TEXT = 'This PDF could not be loaded. Please try again later.';
-const NO_TABS_TEXT = 'No documents are available for this fund.';
+const DEFAULT_TEXTS = {
+  'pdf-viewer-download': 'Download',
+  'pdf-viewer-open-new-tab': 'Open in new tab',
+  'pdf-viewer-error': 'This PDF could not be loaded. Please try again later.',
+  'pdf-viewer-download-document': 'Download {document}',
+  'pdf-viewer-no-documents': 'No documents are available for this fund.',
+  'pdf-viewer-previous-page': 'Previous page',
+  'pdf-viewer-next-page': 'Next page',
+  'pdf-viewer-page-number': 'Page number',
+  'pdf-viewer-page-of': 'of {total}',
+  'pdf-viewer-zoom-out': 'Zoom out',
+  'pdf-viewer-zoom-in': 'Zoom in',
+  'pdf-viewer-fit-width': 'Fit to width',
+  'pdf-viewer-toolbar-label': 'Document tools',
+  'pdf-viewer-document-label': 'Document',
+  'pdf-viewer-loading': 'Loading {document}',
+  'pdf-viewer-pages': '{document}: {total} pages',
+};
 const AUTO_SCALES = ['page-width', 'page-fit', 'auto'];
 
 let instance = 0;
@@ -56,45 +74,18 @@ function cellValue(cell, preferLink = false) {
   return cell.textContent.trim();
 }
 
-/** Safe http(s) URL for a document path, or null. */
-function toDocumentUrl(path) {
-  const value = (path || '').trim();
-  if (!value) return null;
-  try {
-    const url = new URL(value, window.location.href);
-    return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
-function pageName() {
-  const segments = window.location.pathname.replace(/\/$/, '').split('/');
-  return (segments.pop() || '').replace(/\.html$/, '');
-}
-
 function pageTitle() {
   return document.title.replace(/\s*\|\s*Jackson\s*$/i, '').trim();
 }
 
-/** Tabs for a fund from sheet rows: match fundKey (or pagePath), sort by order. */
-function tabsFromSheet(rows, fundKey) {
-  return documentsForFund(rows, fundKey, window.location.pathname).map((doc) => ({
-    id: doc.tabId,
-    label: doc.label,
-    path: doc.pdfPath,
-    fundName: doc.fundName,
-  }));
-}
-
-/** Drops tabs without an ID or document, de-duplicates IDs (first wins). */
-function cleanTabs(tabs) {
-  const seen = new Set();
-  return tabs.filter((tab) => {
-    if (!tab.id || !tab.path || seen.has(tab.id)) return false;
-    seen.add(tab.id);
-    return true;
-  });
+/** File name of a document path, used as its label in standalone mode. */
+function fileName(path) {
+  try {
+    const name = new URL(path, window.location.href).pathname.split('/').pop();
+    return decodeURIComponent(name || '') || path;
+  } catch {
+    return path;
+  }
 }
 
 function el(tag, className, attrs = {}) {
@@ -112,64 +103,69 @@ function toolbarButton(className, label, symbol) {
 }
 
 /**
+ * TEMPORARY legacy fallback – remove after fund pages are migrated.
+ * Fund pages authored before the Document Tabs block have one empty PDF Viewer
+ * and no title section: build the dark title bar (fund name as H1) and a
+ * Document Tabs instance for the page's fund, inside the block, before the viewer.
+ * @returns {Element} the Document Tabs element to listen to
+ */
+function buildLegacyHeader(block) {
+  const titleBar = el('div', 'pdf-viewer-title');
+  const heading = el('h1', 'pdf-viewer-fund-name');
+  heading.textContent = pageTitle();
+  titleBar.append(heading);
+  const tabsBlock = el('div', 'document-tabs pdf-viewer-legacy-tabs');
+  tabsBlock.dataset.blockName = 'document-tabs';
+  block.prepend(titleBar, tabsBlock);
+  titleBar.hidden = !heading.textContent;
+  // start the sheet fetches now (shared cache), build the tabs once their CSS is in
+  fetchFundData().catch(() => {});
+  loadCSS(`${window.hlx?.codeBasePath || ''}/blocks/document-tabs/document-tabs.css`)
+    .catch(() => {})
+    .then(() => buildDocumentTabs(tabsBlock, { viewer: block }))
+    .then(({ fundName }) => {
+      if (fundName) heading.textContent = fundName;
+      titleBar.hidden = !heading.textContent;
+    });
+  return tabsBlock;
+}
+
+/**
  * loads and decorates the block
  * @param {Element} block The block element
  */
 export default function decorate(block) {
   instance += 1;
-  const uid = `pdf-viewer-${instance}`;
+  if (!block.id) block.id = `pdf-viewer-${instance}`;
+  const uid = block.id;
 
-  // 1. read authored config and items
-  const configCells = [];
-  const items = [];
-  [...block.children].forEach((row) => {
-    const cells = [...row.children];
-    const isItem = row.dataset.aueModel === 'pdf-viewer-item' || cells.length > 1;
-    if (isItem) items.push({ row, cells });
-    else configCells.push(cells[0]);
-  });
-  const fundName = cellValue(configCells[0]);
-  const fundKey = cellValue(configCells[1]) || pageName();
-  const sheet = cellValue(configCells[2], true);
-  const defaultTab = cellValue(configCells[3]);
+  // 1. read the authored document path (first row; old 4-row markup is empty)
+  const firstCell = block.querySelector(':scope > div > div');
+  const documentPath = cellValue(firstCell, true);
+  const pairedTabs = findPairedTabs(block);
 
-  const authoredTabs = items.map(({ row, cells }, index) => ({
-    label: cellValue(cells[0]),
-    id: cellValue(cells[1]) || `tab-${index + 1}`,
-    path: cellValue(cells[2], true),
-    row,
-  })).filter((tab) => tab.label || tab.path);
+  let t = { ...DEFAULT_TEXTS };
 
-  // 2. build the title bar, tab bar and panel
-  const titleBar = el('div', 'pdf-viewer-title');
-  const heading = el('h1', 'pdf-viewer-fund-name');
-  heading.textContent = fundName || pageTitle();
-  titleBar.append(heading);
+  // 2. build the panel
+  const panel = el('div', 'pdf-viewer-panel', { id: `${uid}-panel`, tabindex: '-1' });
 
-  const tablist = el('div', 'pdf-viewer-tabs', { role: 'tablist', 'aria-label': 'Fund documents' });
-
-  const panel = el('div', 'pdf-viewer-panel', { role: 'tabpanel', id: `${uid}-panel`, tabindex: '-1' });
-
-  const toolbar = el('div', 'pdf-viewer-toolbar', { role: 'toolbar', 'aria-label': 'Document tools', 'aria-controls': `${uid}-scroller` });
-  const prev = toolbarButton('pdf-viewer-prev', 'Previous page', '&#8249;');
-  const next = toolbarButton('pdf-viewer-next', 'Next page', '&#8250;');
+  const toolbar = el('div', 'pdf-viewer-toolbar', { role: 'toolbar', 'aria-controls': `${uid}-scroller` });
+  const prev = toolbarButton('pdf-viewer-prev', '', '&#8249;');
+  const next = toolbarButton('pdf-viewer-next', '', '&#8250;');
   const pageLabel = el('label', 'pdf-viewer-page');
   const pageInput = el('input', 'pdf-viewer-page-input', {
-    type: 'number', min: '1', inputmode: 'numeric', 'aria-label': 'Page number',
+    type: 'number', min: '1', inputmode: 'numeric',
   });
   pageInput.value = '1';
   pageInput.disabled = true;
   const pageCount = el('span', 'pdf-viewer-page-count');
-  pageCount.textContent = 'of –';
   pageLabel.append(pageInput, pageCount);
-  const zoomOut = toolbarButton('pdf-viewer-zoom-out', 'Zoom out', '&minus;');
-  const zoomIn = toolbarButton('pdf-viewer-zoom-in', 'Zoom in', '+');
-  const fitWidth = toolbarButton('pdf-viewer-fit', 'Fit to width', '&#8596;');
+  const zoomOut = toolbarButton('pdf-viewer-zoom-out', '', '&minus;');
+  const zoomIn = toolbarButton('pdf-viewer-zoom-in', '', '+');
+  const fitWidth = toolbarButton('pdf-viewer-fit', '', '&#8596;');
   const zoomValue = el('span', 'pdf-viewer-zoom-value', { 'aria-hidden': 'true' });
   const download = el('a', 'pdf-viewer-link pdf-viewer-download', { download: '' });
-  download.textContent = 'Download';
   const openTab = el('a', 'pdf-viewer-link pdf-viewer-open', { target: '_blank', rel: 'noopener' });
-  openTab.textContent = 'Open in new tab';
   const pageGroup = el('div', 'pdf-viewer-tool-group');
   pageGroup.append(prev, pageLabel, next);
   const zoomGroup = el('div', 'pdf-viewer-tool-group');
@@ -183,21 +179,41 @@ export default function decorate(block) {
   const status = el('p', 'pdf-viewer-status', { 'aria-live': 'polite' });
 
   const stage = el('div', 'pdf-viewer-stage');
-  const scroller = el('div', 'pdf-viewer-scroller', { id: `${uid}-scroller`, tabindex: '0', 'aria-label': 'Document' });
+  const scroller = el('div', 'pdf-viewer-scroller', { id: `${uid}-scroller`, tabindex: '0' });
   const pages = el('div', 'pdfViewer');
   scroller.append(pages);
   stage.append(scroller);
 
   panel.append(toolbar, error, status, stage);
-  block.replaceChildren(titleBar, tablist, panel);
+  block.replaceChildren(panel);
 
   // 3. viewer state
-  let tabs = [];
-  let buttons = [];
-  let active = null;
+  let active = null; // { label, path }
+  let pagesTotal = null;
   let viewer = null; // { pdfjsLib, pdfViewer, linkService }
   let loadingTask = null;
   let loadToken = 0;
+  let errorState = null; // { key, tab } to re-render when the texts arrive
+
+  const setLabel = (node, label) => {
+    node.setAttribute('aria-label', label);
+    node.title = label;
+  };
+
+  const applyTexts = () => {
+    toolbar.setAttribute('aria-label', t['pdf-viewer-toolbar-label']);
+    scroller.setAttribute('aria-label', t['pdf-viewer-document-label']);
+    setLabel(prev, t['pdf-viewer-previous-page']);
+    setLabel(next, t['pdf-viewer-next-page']);
+    setLabel(zoomOut, t['pdf-viewer-zoom-out']);
+    setLabel(zoomIn, t['pdf-viewer-zoom-in']);
+    setLabel(fitWidth, t['pdf-viewer-fit-width']);
+    pageInput.setAttribute('aria-label', t['pdf-viewer-page-number']);
+    pageCount.textContent = format(t['pdf-viewer-page-of'], { total: pagesTotal ?? '–' });
+    download.textContent = t['pdf-viewer-download'];
+    openTab.textContent = t['pdf-viewer-open-new-tab'];
+  };
+  applyTexts();
 
   const setToolsEnabled = (enabled) => {
     [prev, next, zoomOut, zoomIn, fitWidth].forEach((button) => { button.disabled = !enabled; });
@@ -207,31 +223,46 @@ export default function decorate(block) {
   const updatePageState = () => {
     if (!viewer?.pdfViewer.pdfDocument) return;
     const { currentPageNumber, pagesCount } = viewer.pdfViewer;
+    pagesTotal = pagesCount;
     pageInput.value = currentPageNumber;
     pageInput.max = pagesCount;
-    pageCount.textContent = `of ${pagesCount}`;
+    pageCount.textContent = format(t['pdf-viewer-page-of'], { total: pagesCount });
     prev.disabled = currentPageNumber <= 1;
     next.disabled = currentPageNumber >= pagesCount;
   };
 
-  const showError = (message, tab) => {
+  const renderError = () => {
+    if (!errorState) return;
+    const { key, tab } = errorState;
     error.replaceChildren();
-    const text = el('p');
-    text.textContent = message;
-    error.append(text);
+    const message = el('p');
+    message.textContent = t[key];
+    error.append(message);
     const url = tab && toDocumentUrl(tab.path);
     if (url) {
       const link = el('a', 'pdf-viewer-error-link', { href: url, download: '' });
-      link.textContent = `Download ${tab.label || 'the PDF'}`;
+      link.textContent = format(t['pdf-viewer-download-document'], { document: tab.label || fileName(tab.path) });
       const p = el('p');
       p.append(link);
       error.append(p);
     }
+  };
+
+  const showError = (key, tab) => {
+    errorState = { key, tab };
+    renderError();
     error.hidden = false;
     stage.hidden = true;
     status.textContent = '';
     panel.removeAttribute('aria-busy');
     setToolsEnabled(false);
+  };
+
+  const showNoDocuments = () => {
+    loadToken += 1;
+    active = null;
+    toolbar.hidden = true;
+    showError('pdf-viewer-no-documents');
   };
 
   const ensureViewer = ({ pdfjsLib, viewerLib, worker }) => {
@@ -255,7 +286,9 @@ export default function decorate(block) {
     });
     eventBus.on('pagesloaded', ({ pagesCount }) => {
       updatePageState();
-      if (active) status.textContent = `${active.label}: ${pagesCount} pages`;
+      if (active) {
+        status.textContent = format(t['pdf-viewer-pages'], { document: active.label, total: pagesCount });
+      }
     });
     eventBus.on('pagechanging', updatePageState);
     eventBus.on('scalechanging', ({ scale }) => {
@@ -288,16 +321,21 @@ export default function decorate(block) {
     }
   };
 
-  const showTab = async (tab) => {
+  /** Shows one document: { label, path }. */
+  const showDocument = async (tab) => {
     loadToken += 1;
     const token = loadToken;
+    active = tab;
     const url = toDocumentUrl(tab.path);
     closeDocument();
+    errorState = null;
     error.hidden = true;
     stage.hidden = false;
+    toolbar.hidden = false;
     setToolsEnabled(false);
+    pagesTotal = null;
     pageInput.value = '1';
-    pageCount.textContent = 'of –';
+    pageCount.textContent = format(t['pdf-viewer-page-of'], { total: '–' });
     zoomValue.textContent = '';
     download.toggleAttribute('hidden', !url);
     openTab.toggleAttribute('hidden', !url);
@@ -306,17 +344,17 @@ export default function decorate(block) {
       openTab.href = url;
     }
     if (!url) {
-      showError(ERROR_TEXT, tab);
+      showError('pdf-viewer-error', tab);
       return;
     }
     panel.setAttribute('aria-busy', 'true');
-    status.textContent = `Loading ${tab.label}`;
+    status.textContent = format(t['pdf-viewer-loading'], { document: tab.label });
 
     let lib;
     try {
       lib = await loadPdfJs();
     } catch {
-      if (token === loadToken) showError(ERROR_TEXT, tab);
+      if (token === loadToken) showError('pdf-viewer-error', tab);
       return;
     }
     if (token !== loadToken) return;
@@ -341,107 +379,30 @@ export default function decorate(block) {
       panel.removeAttribute('aria-busy');
       setToolsEnabled(true);
     } catch {
-      if (token === loadToken) showError(ERROR_TEXT, tab);
+      if (token === loadToken) showError('pdf-viewer-error', tab);
     }
   };
 
-  // keep the selected tab visible in the scrollable mobile tab bar
-  const revealSelectedTab = () => {
-    const button = buttons.find((b) => b.getAttribute('aria-selected') === 'true');
-    if (!button || !tablist.clientWidth) return;
-    const bar = tablist.getBoundingClientRect();
-    const box = button.getBoundingClientRect();
-    if (box.left < bar.left || box.right > bar.right) {
-      tablist.scrollLeft += box.left - bar.left - (bar.width - box.width) / 2;
+  /** Applies a Document Tabs selection (event detail or current selection). */
+  const showSelection = (selection) => {
+    if (!selection) return;
+    if (selection.tabElementId) {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', selection.tabElementId);
     }
-  };
-  // the section is hidden while it loads: reveal again once the bar has a size
-  new ResizeObserver(revealSelectedTab).observe(tablist);
-
-  const select = (tab, { focus = false, updateUrl = false } = {}) => {
-    if (!tab) return;
-    active = tab;
-    buttons.forEach((button) => {
-      const selected = button.dataset.tabId === tab.id;
-      button.setAttribute('aria-selected', selected);
-      button.tabIndex = selected ? 0 : -1;
-      if (selected) {
-        panel.setAttribute('aria-labelledby', button.id);
-        if (focus) button.focus();
-        revealSelectedTab();
-      }
-    });
-    if (updateUrl) {
-      const pageUrl = new URL(window.location.href);
-      pageUrl.searchParams.set('tabId', tab.id);
-      window.history.replaceState(window.history.state, '', pageUrl);
-    }
-    showTab(tab);
-  };
-
-  const findTab = (id) => {
-    if (!id) return null;
-    return tabs.find((tab) => tab.id === id)
-      || tabs.find((tab) => tab.id.toLowerCase() === id.toLowerCase())
-      || null;
-  };
-
-  const renderTabs = (list) => {
-    tabs = cleanTabs(list);
-    if (!tabs.length) {
-      tablist.hidden = true;
-      toolbar.hidden = true;
-      showError(NO_TABS_TEXT);
+    if (!selection.tabId) {
+      showNoDocuments();
       return;
     }
-    tablist.hidden = false;
-    buttons = tabs.map((tab) => {
-      const button = el('button', 'pdf-viewer-tab', {
-        type: 'button',
-        role: 'tab',
-        id: `${uid}-tab-${tab.id}`,
-        'aria-selected': 'false',
-        'aria-controls': panel.id,
-        tabindex: '-1',
-      });
-      button.dataset.tabId = tab.id;
-      button.dataset.pdfPath = tab.path;
-      button.textContent = tab.label || tab.id;
-      if (tab.row) moveInstrumentation(tab.row, button);
-      button.addEventListener('click', () => {
-        if (active !== tab) select(tab, { updateUrl: true });
-      });
-      return button;
+    if (active && active.id === selection.tabId) return;
+    showDocument({
+      id: selection.tabId,
+      label: selection.label || selection.tabId,
+      path: selection.url || '',
     });
-    tablist.replaceChildren(...buttons);
-    const requested = new URLSearchParams(window.location.search).get('tabId');
-    select(findTab(requested) || findTab(defaultTab) || tabs[0]);
   };
 
   // 4. events
-  tablist.addEventListener('keydown', (event) => {
-    const index = buttons.indexOf(document.activeElement);
-    if (index < 0) return;
-    const keys = {
-      ArrowRight: (index + 1) % buttons.length,
-      ArrowLeft: (index - 1 + buttons.length) % buttons.length,
-      Home: 0,
-      End: buttons.length - 1,
-    };
-    if (!(event.key in keys)) return;
-    event.preventDefault();
-    buttons.forEach((button, i) => { button.tabIndex = i === keys[event.key] ? 0 : -1; });
-    buttons[keys[event.key]].focus();
-  });
-
-  // Tab out of the tab bar: the selected tab is the next entry point again
-  tablist.addEventListener('focusout', (event) => {
-    if (tablist.contains(event.relatedTarget)) return;
-    buttons.forEach((button) => {
-      button.tabIndex = button.getAttribute('aria-selected') === 'true' ? 0 : -1;
-    });
-  });
-
   prev.addEventListener('click', () => { if (viewer) viewer.pdfViewer.previousPage(); });
   next.addEventListener('click', () => { if (viewer) viewer.pdfViewer.nextPage(); });
   zoomOut.addEventListener('click', () => { if (viewer) viewer.pdfViewer.decreaseScale(); });
@@ -455,23 +416,26 @@ export default function decorate(block) {
     pageInput.value = page;
   });
 
-  // 5. tabs: authored items first, otherwise the documents sheet (not awaited)
-  if (authoredTabs.length) {
-    renderTabs(authoredTabs);
-    loadPdfJs().catch(() => {});
+  // translated texts (never block decoration; defaults are shown meanwhile)
+  fetchTexts(DEFAULT_TEXTS).then((texts) => {
+    t = texts;
+    applyTexts();
+    renderError();
+  });
+
+  // 5. document source: paired Document Tabs, own Document path, legacy fallback
+  loadPdfJs().catch(() => {});
+  let tabsBlock = pairedTabs;
+  if (!tabsBlock && !documentPath) {
+    // TODO remove after fund pages are migrated (legacy fallback)
+    tabsBlock = buildLegacyHeader(block);
+    block.classList.add('pdf-viewer-legacy');
+  }
+  if (tabsBlock) {
+    tabsBlock.addEventListener(CHANGE_EVENT, (event) => showSelection(event.detail));
+    if (tabsBlock.documentTabsSelection) showSelection(tabsBlock.documentTabsSelection);
+    else panel.setAttribute('aria-busy', 'true');
     return;
   }
-  loadPdfJs().catch(() => {});
-  panel.setAttribute('aria-busy', 'true');
-  fetchFundDocuments(sheet)
-    .then((rows) => {
-      const sheetTabs = tabsFromSheet(rows, fundKey);
-      if (!fundName && sheetTabs[0]?.fundName) heading.textContent = sheetTabs[0].fundName;
-      renderTabs(sheetTabs);
-    })
-    .catch(() => {
-      tablist.hidden = true;
-      toolbar.hidden = true;
-      showError(NO_TABS_TEXT);
-    });
+  showDocument({ id: documentPath, label: fileName(documentPath), path: documentPath });
 }

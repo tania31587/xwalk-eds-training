@@ -9,23 +9,45 @@
  *
  * One table row per fund in sheet order (first appearance of each fundKey).
  * Each document links to <pagePath>?tabId=<tabId>, labelled with indexLabel
- * (fallback label). The sheet is fetched without blocking decorate().
+ * (fallback label). Label, indexLabel, group and order come from the document
+ * types sheet next to the documents sheet when the tab ID is a known type.
+ * Texts come from placeholders (fund-index-*) with English defaults.
+ * The sheet is fetched without blocking decorate().
  */
 
-import { fetchFundDocuments, groupByFund } from '../../scripts/fund-documents.js';
+import {
+  fetchFundData, fetchTexts, format, groupByFund,
+} from '../../scripts/fund-documents.js';
 
+/** Known groups, in column order; other groups follow in document order. */
 const GROUPS = [
-  { id: 'prospectus', group: 'Prospectus', heading: 'Prospectus' },
-  { id: 'sai', group: 'SAI', heading: 'Statement of Additional Information (SAI)' },
-  { id: 'shareholder-reports', group: 'Shareholder Reports', heading: 'Shareholder Reports' },
-  { id: 'financial-statements', group: 'Financial Statements', heading: 'Financial Statements' },
-  { id: 'quarterly-holdings', group: 'Quarterly Holdings', heading: 'Quarterly Holdings' },
+  { group: 'Prospectus', heading: 'Prospectus' },
+  { group: 'SAI', heading: 'Statement of Additional Information (SAI)' },
+  { group: 'Shareholder Reports', heading: 'Shareholder Reports' },
+  { group: 'Financial Statements', heading: 'Financial Statements' },
+  { group: 'Quarterly Holdings', heading: 'Quarterly Holdings' },
 ];
-const OTHER_GROUP = { id: 'other', group: '', heading: 'Other documents' };
-const CAPTION = 'Fund literature documents';
-const ERROR_TEXT = 'Fund documents could not be loaded. Please try again later.';
-const EMPTY_TEXT = 'No fund documents are available.';
-const NO_MATCH_TEXT = 'No funds match your search.';
+
+const DEFAULT_TEXTS = {
+  'fund-index-caption': 'Fund literature documents',
+  'fund-index-col-fund': 'Fund Name',
+  'fund-index-col-prospectus': 'Prospectus',
+  'fund-index-col-sai': 'Statement of Additional Information (SAI)',
+  'fund-index-col-shareholder-reports': 'Shareholder Reports',
+  'fund-index-col-financial-statements': 'Financial Statements',
+  'fund-index-col-quarterly-holdings': 'Quarterly Holdings',
+  'fund-index-col-other': 'Other documents',
+  'fund-index-filter-label': 'Filter by fund name',
+  'fund-index-count': '{shown} of {total} funds',
+  'fund-index-no-match': 'No funds match your filter.',
+  'fund-index-error': 'Fund documents could not be loaded. Please try again later.',
+  'fund-index-empty': 'No fund documents are available.',
+};
+
+/** Lower-case slug: "Shareholder Reports" → shareholder-reports. */
+const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const OTHER_ID = 'other';
 
 let instance = 0;
 
@@ -81,10 +103,34 @@ function toHref(pagePath, tabId) {
     : url.href;
 }
 
-const groupFor = (doc) => {
-  const name = doc.group.toLowerCase();
-  return GROUPS.find(({ group }) => group.toLowerCase() === name) || OTHER_GROUP;
-};
+/** Column id of a document: slug of its group, "other" without a group. */
+const columnId = (doc) => slug(doc.group) || OTHER_ID;
+
+/**
+ * Columns: the known groups first (always shown), then other groups in order
+ * of their first document, then "Other documents" for documents without a group.
+ * Headings come from the placeholder fund-index-col-<slug(group)>, else the group name.
+ */
+function buildColumns(funds, texts) {
+  const heading = (id, fallback) => texts[`fund-index-col-${id}`] || fallback;
+  const columns = GROUPS.map(({ group, heading: fallback }) => ({
+    id: slug(group), heading: heading(slug(group), fallback),
+  }));
+  const extra = new Map();
+  let hasOther = false;
+  funds.flatMap((fund) => fund.documents)
+    .sort((x, y) => x.order - y.order)
+    .forEach((doc) => {
+      const id = columnId(doc);
+      if (id === OTHER_ID) hasOther = true;
+      else if (!columns.some((c) => c.id === id) && !extra.has(id)) {
+        extra.set(id, { id, heading: heading(id, doc.group) });
+      }
+    });
+  columns.push(...extra.values());
+  if (hasOther) columns.push({ id: OTHER_ID, heading: heading(OTHER_ID, 'Other documents') });
+  return columns;
+}
 
 /** Lower-case text without accents, symbols or extra spaces, for matching. */
 const normalize = (value) => value
@@ -95,18 +141,16 @@ const normalize = (value) => value
   .replace(/\s+/g, ' ')
   .trim();
 
-function buildTable(funds) {
-  const isOther = (doc) => groupFor(doc) === OTHER_GROUP;
-  const hasOther = funds.some((fund) => fund.documents.some(isOther));
-  const columns = hasOther ? [...GROUPS, OTHER_GROUP] : GROUPS;
+function buildTable(funds, texts) {
+  const columns = buildColumns(funds, texts);
 
   const table = el('table', 'fund-literature-index-table');
   const caption = el('caption', 'fund-literature-index-caption');
-  caption.textContent = CAPTION;
+  caption.textContent = texts['fund-index-caption'];
 
   const headRow = el('tr');
   const nameHeading = el('th', null, { scope: 'col' });
-  nameHeading.textContent = 'Fund Name';
+  nameHeading.textContent = texts['fund-index-col-fund'];
   headRow.append(nameHeading);
   columns.forEach(({ heading }) => {
     const th = el('th', null, { scope: 'col' });
@@ -132,7 +176,7 @@ function buildTable(funds) {
 
     columns.forEach((column) => {
       const td = el('td', `fund-literature-index-${column.id}`, { 'data-label': column.heading });
-      const docs = fund.documents.filter((doc) => groupFor(doc) === column);
+      const docs = fund.documents.filter((doc) => columnId(doc) === column.id);
       const items = docs.map((doc) => {
         const href = toHref(fund.pagePath, doc.tabId);
         if (!href) return null;
@@ -160,10 +204,10 @@ function buildTable(funds) {
   return { table, rows };
 }
 
-function buildFilter(uid, rows) {
+function buildFilter(uid, rows, texts) {
   const wrap = el('div', 'fund-literature-index-filter');
   const label = el('label', null, { for: `${uid}-filter` });
-  label.textContent = 'Filter by fund name';
+  label.textContent = texts['fund-index-filter-label'];
   const input = el('input', null, {
     type: 'search',
     id: `${uid}-filter`,
@@ -172,13 +216,13 @@ function buildFilter(uid, rows) {
   });
   const count = el('p', 'fund-literature-index-count', { role: 'status', 'aria-live': 'polite' });
   const noMatch = el('p', 'fund-literature-index-no-match');
-  noMatch.textContent = NO_MATCH_TEXT;
+  noMatch.textContent = texts['fund-index-no-match'];
   noMatch.hidden = true;
   wrap.append(label, input, count, noMatch);
 
   const total = rows.length;
   const announce = (visible) => {
-    count.textContent = `${visible} of ${total} funds`;
+    count.textContent = format(texts['fund-index-count'], { shown: visible, total });
   };
   let timer;
   input.addEventListener('input', () => {
@@ -218,17 +262,18 @@ export default function decorate(block) {
   };
 
   // not awaited: the table is below the page heading (LCP)
-  fetchFundDocuments(sheet)
-    .then((sheetRows) => {
-      const funds = groupByFund(sheetRows).filter((fund) => fund.documents.length);
-      const { table, rows } = buildTable(funds);
+  const texts = fetchTexts(DEFAULT_TEXTS);
+  Promise.all([fetchFundData(sheet), texts])
+    .then(([{ rows: sheetRows, types }, t]) => {
+      const funds = groupByFund(sheetRows, types).filter((fund) => fund.documents.length);
+      const { table, rows } = buildTable(funds, t);
       if (!rows.length) {
-        showMessage(EMPTY_TEXT);
+        showMessage(t['fund-index-empty']);
         return;
       }
-      if (filter) block.prepend(buildFilter(uid, rows));
+      if (filter) block.prepend(buildFilter(uid, rows, t));
       block.append(table);
     })
-    .catch(() => showMessage(ERROR_TEXT))
+    .catch(() => texts.then((t) => showMessage(t['fund-index-error'])))
     .finally(() => block.removeAttribute('aria-busy'));
 }

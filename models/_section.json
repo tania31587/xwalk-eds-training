@@ -45,6 +45,10 @@
             {
               "name": "Jackson Inline Highlight",
               "value": "jackson-highlight"
+            },
+            {
+              "name": "Title bar",
+              "value": "title-bar"
             }
           ]
         }
@@ -65,6 +69,7 @@
         "fragment",
         "rich-text",
         "search",
+        "document-tabs",
         "pdf-viewer",
         "fund-literature-index"
       ]

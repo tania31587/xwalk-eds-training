@@ -1,0 +1,122 @@
+{
+  "definitions": [
+    {
+      "title": "Document Tabs",
+      "id": "document-tabs",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Document Tabs",
+              "model": "document-tabs",
+              "filter": "document-tabs"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Document Tab",
+      "id": "document-tab",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Document Tab",
+              "model": "document-tab"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "document-tabs",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "fundKey",
+          "label": "Fund key",
+          "description": "Matches the fundKey column of the documents sheet. Empty = page name, e.g. jnl-mellon-consumer-staples-sector-fund."
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "sheet",
+          "label": "Documents sheet",
+          "description": "Spreadsheet with one row per fund and document. Used only when no tabs are added below. Empty = /fund-literature/fund-documents."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "defaultTab",
+          "label": "Default tab ID",
+          "description": "Tab opened first, e.g. sp. Empty = first tab. A ?tabId= value in the URL always wins."
+        },
+        {
+          "component": "select",
+          "name": "classes",
+          "label": "Mode",
+          "valueType": "string",
+          "value": "",
+          "description": "Controls PDF viewer: the PDF Viewer in this section shows the selected tab's PDF. Shows sections: each tab shows the page section whose first heading matches its Section name.",
+          "options": [
+            {
+              "name": "Controls PDF viewer",
+              "value": ""
+            },
+            {
+              "name": "Shows sections",
+              "value": "sections"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "document-tab",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "label",
+          "label": "Tab label",
+          "description": "e.g. Summary Prospectus"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "tabId",
+          "label": "Tab ID",
+          "description": "Unique on the page, used in ?tabId= links. Standard IDs: sp, p, sai, ar-a, ar-i, sar-a, sar-i, ar, safs, q1-holdings, q3-holdings."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "document",
+          "label": "Document path (PDF)",
+          "description": "Controls PDF viewer mode: path on the PDF document store, e.g. /pdf/jnlst/jnlst-prospectus.pdf"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "section",
+          "label": "Section name",
+          "description": "Shows sections mode: heading text of the section this tab shows, e.g. New York (matches the first heading of the section, case-insensitive)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "document-tabs",
+      "components": [
+        "document-tab"
+      ]
+    }
+  ]
+}
