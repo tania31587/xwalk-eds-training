@@ -66,6 +66,10 @@
    *   footer:   --footer-bg, --footer-color, --footer-link-color
    *   pdf viewer: --pdf-viewer-bar-bg, --pdf-viewer-bar-color, --pdf-viewer-tab-bg,
    *             --pdf-viewer-tab-active-bg, --pdf-viewer-tab-color, --pdf-viewer-stage-bg
+   *   document tabs: --document-tabs-bg, --document-tabs-active-bg, --document-tabs-color
+   *             (fallback: the --pdf-viewer-tab-* tokens)
+   *   title bar section: --title-bar-bg, --title-bar-color
+   *             (fallback: --pdf-viewer-bar-bg, --pdf-viewer-bar-color)
    *   fund literature index: --fund-literature-index-head-bg,
    *             --fund-literature-index-head-color, --fund-literature-index-border-color
    */
@@ -704,4 +708,70 @@ main .rich-text.jackson-highlight h3 {
   color: var(--link-color);
   font-family: var(--heading-font-family);
   font-style: italic;
+}
+
+/*
+ * Title bar section (section "Style" = Title bar), e.g. the fund name above the
+ * Document Tabs of a fund literature page: a dark band as wide as the blocks
+ * below it, white heading, no gap to the header or the next section.
+ * Tokens: --title-bar-bg, --title-bar-color (fallback: the pdf viewer bar tokens).
+ */
+main > .section.title-bar {
+  --title-bar-bg-color: var(--title-bar-bg, var(--pdf-viewer-bar-bg, #3b3b3b));
+  --title-bar-text-color: var(--title-bar-color, var(--pdf-viewer-bar-color, #fff));
+  --text-color: var(--title-bar-text-color);
+  --heading-color: var(--title-bar-text-color);
+  --h1-color: var(--title-bar-text-color);
+
+  margin: 0;
+}
+
+main > .section.title-bar + .section {
+  margin-top: 0;
+}
+
+main > .section.title-bar > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+  background-color: var(--title-bar-bg-color);
+  background-clip: content-box;
+  color: var(--title-bar-text-color);
+}
+
+main > .section.title-bar > div > * {
+  margin: 0;
+  padding-inline: 16px;
+}
+
+main > .section.title-bar > div > :first-child {
+  padding-top: 8px;
+}
+
+main > .section.title-bar > div > :last-child {
+  padding-bottom: 8px;
+}
+
+main > .section.title-bar h1 {
+  font-family: var(--body-font-family);
+  font-size: 18px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.3;
+  color: inherit;
+}
+
+@media (width >= 600px) {
+  main > .section.title-bar > div {
+    min-height: 64px;
+  }
+
+  main > .section.title-bar > div > * {
+    padding-inline: 24px;
+  }
+
+  main > .section.title-bar h1 {
+    font-size: 20px;
+  }
 }

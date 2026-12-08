@@ -25,7 +25,7 @@ Block rows (one row per field, in this order, all optional):
 | `tabId` | Viewer tab ID (`sp`, `p`, `sai`, `ar-a`, `ar-i`, `sar-a`, `sar-i`, `ar`, `safs`, `q1-holdings`, `q3-holdings`). |
 | `indexLabel` | Optional short link text for the index, e.g. `SAI`, `Q1 Holdings`. Fallback: `label`, then `tabId`. |
 | `label` | Viewer tab label (fallback link text). |
-| `group` | Column: `Prospectus`, `SAI`, `Shareholder Reports`, `Financial Statements`, `Quarterly Holdings`. Any other or empty value goes to an extra "Other documents" column, shown only when such rows exist. |
+| `group` | Column: `Prospectus`, `SAI`, `Shareholder Reports`, `Financial Statements`, `Quarterly Holdings` (always shown, in this order). Any other group gets its own column after them (in document order); an empty group goes to an extra "Other documents" column, shown only when such rows exist. |
 | `order` | Sort order of the links within a fund (rows without an order keep sheet order, last). |
 
 Rows without `fundKey`, `pagePath` or `tabId` are skipped; a repeated `tabId` within a fund keeps the first row. A fund's missing documents simply do not appear.
@@ -45,3 +45,9 @@ No variations.
 ## Universal Editor fields
 
 - Fund Literature Index: Documents sheet (aem-content, default `/fund-literature/fund-documents`), Show fund name filter (boolean, default false).
+
+## Document types and texts
+
+`label`, `indexLabel`, `group` and `order` come from the document types sheet next to the documents sheet (`/fund-literature/document-types.json`, columns `tabId, label, indexLabel, group, order`) when the row's tab ID is listed there; otherwise the row's own values are used (also when the types sheet is missing). Link text: `indexLabel`, else `label`, else `tabId`.
+
+Texts come from placeholders with English defaults: `fund-index-caption`, `fund-index-col-fund`, one `fund-index-col-<slug of group>` per column (`fund-index-col-prospectus`, `fund-index-col-sai`, `fund-index-col-shareholder-reports`, `fund-index-col-financial-statements`, `fund-index-col-quarterly-holdings`, `fund-index-col-other`; other groups fall back to the group name), `fund-index-filter-label`, `fund-index-count` (`{shown}`, `{total}`), `fund-index-no-match`, `fund-index-error`, `fund-index-empty`.

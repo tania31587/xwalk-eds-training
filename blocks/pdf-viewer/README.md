@@ -1,29 +1,20 @@
 # pdf-viewer
 
-Custom block. Fund literature viewer: a title bar with the fund name (page H1), a bar of document tabs and an embedded PDF.js viewer for the selected document.
+Custom block. PDF.js viewer with a toolbar for one PDF at a time: the PDF of the tab selected in the Document Tabs block of the same section, or the block's own Document path.
 
 ## Authoring
 
-Model: `container` (block `pdf-viewer` with `pdf-viewer-item` children).
-
-Block rows (one row per field, in this order, all optional):
+Model: `simple` (block `pdf-viewer`, no items).
 
 | Row | Field | Meaning |
 | --- | --- | --- |
-| 1 | Fund name | Page heading. Empty = `fundName` from the sheet, then the page title without " \| Jackson". |
-| 2 | Fund key | `fundKey` column in the sheet. Empty = page name, e.g. `jnl-mellon-consumer-staples-sector-fund`. |
-| 3 | Documents sheet | Link to the sheet. Empty = `/fund-literature/fund-documents` (fetched as `.json`). |
-| 4 | Default tab ID | Tab opened first. `?tabId=` in the URL wins; an unknown ID opens the first tab. |
+| 1 | Document path (PDF) | Optional. Only for a viewer without Document Tabs, e.g. `/pdf/jnlst/jnlst-prospectus.pdf`. |
 
-Item rows (PDF Viewer Tab, three cells): `Tab label | Tab ID | Document path (PDF)`.
+Where the document comes from, in this order:
 
-Precedence: if at least one tab item is authored, only the items are used and the sheet is not fetched. Otherwise the tabs are the sheet rows whose `fundKey` matches (fallback: `pagePath` equals the page path), sorted by `order`. Rows without a tab ID or PDF path are skipped, duplicate tab IDs keep the first row.
-
-Standard tab IDs (external contract, keep exactly): `sp`, `p`, `sai`, `ar-a`, `ar-i`, `sar-a`, `sar-i`, `ar`, `safs`, `q1-holdings`, `q3-holdings`.
-
-## Documents sheet
-
-`/fund-literature/fund-documents` (AEM spreadsheet, `paths.json` maps it to `/fund-literature/fund-documents.json`). Columns: `fundKey, fundName, pagePath, tabId, label, indexLabel, group, order, pdfPath, shared` (`indexLabel` and `group` are used only by the fund-literature-index block). Fetching, paging (`?offset=&limit=1000` until `total`), the multi-sheet shape (`default` sheet, else the first one) and the per-URL cache live in the shared module `scripts/fund-documents.js`.
+1. A Document Tabs block (mode "Controls PDF viewer") in the same section that pairs with this viewer (the first viewer after the tabs, else any viewer in the section). The viewer reads the tabs' current selection (`tabsBlock.documentTabsSelection`) and listens to `document-tabs:change`, so both decoration orders work. The panel gets `role="tabpanel"` and `aria-labelledby` = the selected tab.
+2. The Document path field (standalone).
+3. Neither (TEMPORARY legacy fallback, remove after fund pages are migrated): fund pages authored before the Document Tabs block have one empty PDF Viewer and no Document Tabs in the section. The viewer then builds the dark title bar with the fund name as H1 (fund name from the sheet, else the page title without " | Jackson") and a Document Tabs instance for the page's fund (fund key = page name, default sheet), using `buildDocumentTabs` from the document-tabs block. Detection does not depend on the row count (old nodes may render with 1 or 4 rows).
 
 ## Supported variations
 
@@ -31,11 +22,16 @@ No variations.
 
 ## Universal Editor fields
 
-- PDF Viewer: Fund name (text), Fund key (text), Documents sheet (aem-content), Default tab ID (text).
-- PDF Viewer Tab: Tab label (text), Tab ID (text), Document path (PDF) (text).
+- PDF Viewer: Document path (PDF) (text).
+
+The former PDF Viewer Tab items (`pdf-viewer-item`) are replaced by Document Tab items of the Document Tabs block.
+
+## Texts
+
+From placeholders, with English defaults: `pdf-viewer-download`, `pdf-viewer-open-new-tab`, `pdf-viewer-error`, `pdf-viewer-download-document` (`{document}`), `pdf-viewer-no-documents`, `pdf-viewer-previous-page`, `pdf-viewer-next-page`, `pdf-viewer-page-number`, `pdf-viewer-page-of` (`{total}`), `pdf-viewer-zoom-out`, `pdf-viewer-zoom-in`, `pdf-viewer-fit-width`, and the screen reader texts `pdf-viewer-toolbar-label`, `pdf-viewer-document-label`, `pdf-viewer-loading` (`{document}`), `pdf-viewer-pages` (`{document}`, `{total}`).
 
 ## Viewer
 
-PDF.js 6.5.438 is vendored in `lib/` (Apache-2.0, see `lib/LICENSE`) and loaded only when the block is on the page, without blocking `decorate()`. Pages render on demand (PDFViewer), byte ranges are fetched only as needed, the text layer is on. The previous document is destroyed when the tab changes. On a load error the panel shows "This PDF could not be loaded. Please try again later." with a direct download link.
+PDF.js 6.5.438 is vendored in `lib/` (Apache-2.0, see `lib/LICENSE`) and loaded only when the block is on the page, without blocking `decorate()`. Pages render on demand (PDFViewer), byte ranges are fetched only as needed, the text layer is on. The previous document is destroyed when the document changes. On a load error the panel shows the `pdf-viewer-error` text with a direct download link.
 
 To update PDF.js: `npm pack pdfjs-dist@<version>` in a scratch folder, then copy `build/pdf.min.mjs`, `build/pdf.worker.min.mjs`, `web/pdf_viewer.mjs`, `web/pdf_viewer.css` and the images that CSS references into `lib/` (same folder layout). The API and viewer versions must match.

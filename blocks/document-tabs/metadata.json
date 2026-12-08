@@ -1,0 +1,22 @@
+{
+  "variantName": "document-tabs",
+  "baseBlock": "custom",
+  "canonicalModel": "container",
+  "purpose": "Red bar of document tabs: selects the PDF shown by the PDF Viewer of the same section, or (Shows sections mode) which named page sections are visible.",
+  "visualCharacteristics": {
+    "tabBar": "red bar (#cb2e2e), white 13px labels; active tab #a31906 with a 2px white bottom border; one row about 82px tall on desktop (tabs share the width, labels wrap), horizontally scrollable row on mobile with the selected tab scrolled into view"
+  },
+  "contentPattern": {
+    "blockRows": ["fundKey", "sheet (link)", "defaultTab"],
+    "itemRows": ["label | tabId | document path (/pdf/...) | section name"],
+    "dataSource": "Authored Document Tab items override the documents sheet (/fund-literature/fund-documents.json); sheet rows are merged with the document types sheet next to it (/fund-literature/document-types.json: tabId, label, indexLabel, group, order — types win for known tab IDs)",
+    "tabIds": ["sp", "p", "sai", "ar-a", "ar-i", "sar-a", "sar-i", "ar", "safs", "q1-holdings", "q3-holdings"],
+    "event": "document-tabs:change on the block, bubbling, detail { tabId, label, url, fundName, tabElementId }; current selection in block.documentTabsSelection and block.dataset.activeTabId"
+  },
+  "options": [
+    { "class": "sections", "label": "Shows sections" }
+  ],
+  "memberVariantIds": [],
+  "usage": "Fund literature pages: a Title bar section with the fund name (H1), then a section with an empty Document Tabs block followed by a PDF Viewer; the tabs come from the documents sheet for the page's fund. Author Document Tab items only for pages not in the sheet. Shows sections mode: author one item per tab with a Section name equal to the first heading of the page section it shows (e.g. All states / New York on disclosure documents pages).",
+  "reuseGuidance": "Reuse wherever a set of PDFs or of page sections is switched by tabs. Tab IDs are an external contract (?tabId= deep links from the fund literature index and other sites): never rename them. An unknown ?tabId opens the default tab, else the first. One Document Tabs block per page should own ?tabId (two blocks on one page share the parameter)."
+}
